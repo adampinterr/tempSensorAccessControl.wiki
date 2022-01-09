@@ -103,21 +103,20 @@ A megfeleő email címet a **_get_data.php_** script segítségével nyerjük ki
 Az eszköz által mért adatokat egy _mySQl_ adatbázis tárolja. Ennek az adatbázisnak két táblája van. \
 ![ListOfTables](https://user-images.githubusercontent.com/35396975/148681452-deff6017-0143-481f-a2eb-198dd63248a2.png)
 
-Az első tartalmazza a regisztrált felhasználókat az alábbi adatokkal:
-| # | Primary | Name| Type | Default value |
-| ----------- | ----------- | ----------- | ----------- |----------- |
-| 1 | Yes | cardID | varchar(8) | - |
-| 2 | No | Name | text | - |
-| 3 | No | Email | char(50) | - |
-
-
-A második tábla pedig a mért adatokkal kerül feltöltésre az alábbi mezők szerint:
-
+A első (**_temperature_**) tábla a mért adatokkal kerül feltöltésre az alábbi mezők szerint:
 | # | Primary | Name| Type |  Default value |
 | ----------- | ----------- | ----------- | ----------- | ----------- |
 | 1 | No | cardID | varchar(8) | - |
 | 2 | No | temperature | varchar(5) | - |
 | 3 | Yes | time | datetime | current_timestamp() |
+
+
+Az második (**_users_**) tábla pedig tartalmazza a regisztrált felhasználókat az alábbi adatokkal:
+| # | Primary | Name| Type | Default value |
+| ----------- | ----------- | ----------- | ----------- |----------- |
+| 1 | Yes | cardID | varchar(8) | - |
+| 2 | No | Name | text | - |
+| 3 | No | Email | char(50) | - |
 
 
 **A táblák kapcsolata**\
