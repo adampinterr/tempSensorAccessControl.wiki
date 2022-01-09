@@ -87,7 +87,7 @@ Az email elküldéséhez szükséges folyamatokat az **_email.php_** nevű file-
 - A címzettek és a küldő beállítása (első email a kártya tulajdonosának, második pedig az admin-nak, tartalmilag megegyezik)\
 `$mail1->setFrom('tempSensorAccessControl@gmail.com','Arduino TempCheck');`\
 `$mail1->addAddress($email,$name);`\
-A megfeleő email címet a **_get_data.php_** script segítségével nyerjük ki az adatbázisból\
+A megfeleő email címet a **_get_data.php_** script segítségével nyerjük ki az adatbázisból
 
 ### Az elkészült projekt
 ![tempSensorAccessControl](https://user-images.githubusercontent.com/35396975/148644724-3821e830-1f4a-46a0-8ad2-77f4549de1d4.jpg)
