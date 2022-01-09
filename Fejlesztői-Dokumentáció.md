@@ -3,7 +3,7 @@
 Az elkészített projekt ötlete egy kártyás beléptetőrendszer alapjait egészíti ki egy hőmérséklet ellenőrzéssel, amely az elmúlt időszak pandémiás helyzetében megkönnyítheti a védekezést.
 Már a tervezés első szakaszaiban felmerültek a legfontosabb összetevők. Mindenképpen egyedi azonosítóval és egy közel _real-time_ visszajelzéssel akartuk a projektet elkészíteni.
 
-### Felmerülő problémák
+### A tervezés és kivitelezés fontosabb lépései
 Fontosnak tartottuk, hogy méretét tekintve az elkészített eszköz minél kisebb legyen, így széles körben felhasználható lesz.\
 Ezenfelül kiemelkedő szerepet kapott az azonosítás kérdése, amelyet egy **MFRC522** RFID olvasó és a hozzá alkalmazható beléptetőkártyák segítségével oldottunk meg.\
 \
@@ -11,7 +11,7 @@ Fontos szempont még a visszajelzés. A már korábban említett real-time vissz
 A visszajelzésnek első módja a beépített LCD kijelzőn valósul meg. Itt a felhasználói utasítások jelennek meg, valamint a beolvasott kártya HEX azonosítója, ezt követően pedig a mért hőmérséklet Celsius fokban.\
 A másik visszajelzés email formájában valósul meg, ez azonban csak abban az esetben történik, ha az aktuálisan mért hőmérséklet adat meghaladja a beállított maximálisan megengedett értéket. Email értesítést kaphat a felhasználó, akinél a mért érték túl magas, valamint minden riasztásól kap email a rendszer üzemeltetését végző személy.\
 \
-Felmerült a probléma, hogy az alaplapnak nem szükséges állandóan várnia a kártya érintését, ezért az eszközt egy PIR mozgásérzékelő szenzorral ellátva fejlesztettük. Az alaplap a szenzortól kap egy vezérjelet, aminek hatására a átlép a ciklusba ami a beolvasott kártya adatainak feldolgozását végzi. Amennyiben a szenzor érzékelési területén belül (megközelítőleg 3 méteres rádiusz) nincs mozgás, abban az esetben nem várja a kártya olvasását a rendszer. A szenzor a gyári adatok alapján megközelítőleg 10 másodpercig tartja a magas jelszintet mozgás érzékelését követően, ezután visszatér az alapállapotba. Ez azt eredményezi, hogy a legutolsó érzékelt mozgás után egy 10 szekundum hosszú időintervallum áll rendelkezésünkre, hogy megtörténjen a kártyaolvasás.\
+Az alaplapnak nem szükséges állandóan várnia a kártya érintését, ezért az eszközt egy PIR mozgásérzékelő szenzorral ellátva fejlesztettük. Az alaplap a szenzortól kap egy vezérjelet, aminek hatására a átlép a ciklusba ami a beolvasott kártya adatainak feldolgozását végzi. Amennyiben a szenzor érzékelési területén belül (megközelítőleg 3 méteres rádiusz) nincs mozgás, abban az esetben nem várja a kártya olvasását a rendszer. A szenzor a gyári adatok alapján megközelítőleg 10 másodpercig tartja a magas jelszintet mozgás érzékelését követően, ezután visszatér az alapállapotba. Ez azt eredményezi, hogy a legutolsó érzékelt mozgás után egy 10 szekundum hosszú időintervallum áll rendelkezésünkre, hogy megtörténjen a kártyaolvasás.\
 \
 A mért hőmérséklet adatokat egy adatbázisban tároljuk, ide az adatfeltöltést, valamint az új személyek felvételét és az emailhez szükséges adatok kinyerését mind egy-egy PHP script végzi.\
 Új felhasználók regisztrálásához szükséges a kártyaazonosítójuk ismerete. Ezt az adatot, a felhasználó nevét valamint email címét regisztrálhatjuk az adatbázisba a regisztrációs űrlap helyes kitöltésével. Az űrlapon minden mező kitöltése kötelező, így biztosítva, hogy nincsenek 'fantom' felhasználók (kártyaszám vagy név nélkül) és így az email értesítést sem lehet megkerülni, amennyiben azt megfelelően adták meg a regisztráció során.\
