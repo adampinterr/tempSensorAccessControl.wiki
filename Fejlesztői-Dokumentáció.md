@@ -1,6 +1,6 @@
-# Fejlesztői dokumentáció (tempSensorAccessControl)
-### Tervezés
-Az elkészített projekt ötlete egy kártyás beléptetőrendszer alapjait egészíti ki a egy hőmérséklet ellenőrzéssel, amely az elmúlt időszak pandémiás helyzetében megkönnyítheti a védekezést.
+
+### Bevezetés
+Az elkészített projekt ötlete egy kártyás beléptetőrendszer alapjait egészíti ki egy hőmérséklet ellenőrzéssel, amely az elmúlt időszak pandémiás helyzetében megkönnyítheti a védekezést.
 Már a tervezés első szakaszaiban felmerültek a legfontosabb összetevők. Mindenképpen egyedi azonosítóval és egy közel _real-time_ visszajelzéssel akartuk a projektet elkészíteni.
 
 ### Felmerülő problémák
@@ -25,7 +25,7 @@ Ezek tartalma nem különbözik, a kártya tulajdonosát és az adminisztrátort
 ![tempSensorAccessControl_FlowChart](https://user-images.githubusercontent.com/35396975/148676838-db3b05fe-a613-40f2-8b4c-e3235355bf37.png)
 
 ### A vezérlés áramköri rajza
-![Schematic_MEMS_2022-01-08](https://user-images.githubusercontent.com/35396975/148646001-fc8099f2-1000-4399-a3ab-719e2ffaa2c0.png)
+![Schematic_MEMS_2022-01-09](https://user-images.githubusercontent.com/35396975/148680243-52ac3b71-eba7-40b9-9605-04c4c172ef33.png)
 
 ### Felhasznált eszközök
 - Alaplap: Arduino MKR1000
@@ -42,7 +42,7 @@ Ezek tartalma nem különbözik, a kártya tulajdonosát és az adminisztrátort
 
 ### Fejlesztett kód
 
-A kód az átláthatóság és optimális működés érdekében külön funkciókra lett felbontva. Ez nagyban megkönnyítette a fejlesztést, valamint rugalmasabbá tette a projektet, így megkönnyítve az esetleges későbbi továbbfejlesztéseket.\
+A kód az átláthatóság és optimális működés érdekében külön funkciókra lett felbontva. Ez nagyban megkönnyítette a fejlesztést, valamint rugalmasabbá tette a projektet, így megkönnyítve az esetleges későbbi továbbfejlesztéseket.
 \
 **Kártya beolvasása:**\
 Az alábbi kód a beléptetőkártya beolvasásának folyamatát tartalmazza. A beolvasott kártya azonosítóját eltárolja az _ID_ nevű változóban. Ezután ezt kiírja az LCD kijelzőre, valamint ellenőrzi, hogy a kártya azonosítója létezik-e már az adatbázisban. Amennyiben a kártya ismert, úgy azt elfogadja, majd meghívja a hőmérsékletmérő funkciót. Ennek a visszatérő értékét megvizsgálva abban az esetben, ha a mért hőmérséklet magasabb mint az előre meghatározott maximális érték, akkor meghívja az email küldő funkciót is az adatbázisba való feltöltés előtt. Egyéb esetben email értesítést nem, csak az adatrögzítő programrészt hívja meg.\
@@ -84,10 +84,45 @@ Az email elküldéséhez szükséges folyamatokat az **_email.php_** nevű file-
 `$mail1->Subject = "TEMPERATURE ALERT";`\
 `$mail1->Body = '<h1>TEMPERATURE IS ABOVE THRESHOLD</h1><br><h2>Please visit a doctor asap!</h2>';`
 
-- A címzettek és a küldő beállítása (első email a kártya tulajdonosának, második pedig az admin-nak, tartalmilag megegyezik)\
+- A címzettek és a küldő beállítása. Az első email a kártya tulajdonosának megy, ebben információt kap a túl magas hőmérsékletről. A második pedig az admin-nak kerül elküldésre, ennek tartalmában szerepel a kártya tulajdonosának neve is.\
 `$mail1->setFrom('tempSensorAccessControl@gmail.com','Arduino TempCheck');`\
 `$mail1->addAddress($email,$name);`\
 A megfeleő email címet a **_get_data.php_** script segítségével nyerjük ki az adatbázisból
+
+### Adatbázis és felhasználók regisztrálása
+
+Az eszköz által mért adatokat egy _mySQl_ adatbázis tárolja. Ennek az adatbázisnak két táblája van. \
+![ListOfTables](https://user-images.githubusercontent.com/35396975/148681452-deff6017-0143-481f-a2eb-198dd63248a2.png)
+
+Az első tartalmazza a regisztrált felhasználókat az alábbi adatokkal:
+| # | Primary | Name| Type | Default value |
+| ----------- | ----------- | ----------- | ----------- |----------- |
+| 1 | Yes | cardID | varchar(8) | - |
+| 2 | No | Name | text | - |
+| 3 | No | Email | char(50) | - |
+
+
+A második tábla pedig a mért adatokkal kerül feltöltésre az alábbi mezők szerint:\
+
+| # | Primary | Name| Type |  Default value |
+| ----------- | ----------- | ----------- | ----------- | ----------- |
+| 1 | Yes | cardID | varchar(8) | - |
+| 2 | No | temperature | varchar(5) | - |
+| 3 | No | tiem | datetime | current_timestamp() |
+
+
+**A táblák kapcsolata**\
+![tableConnect](https://user-images.githubusercontent.com/35396975/148681434-5d14cf32-07fa-4d0a-b545-affdb7a532b8.png)
+
+Az felhasználók adatbázisba történő regisztrációja egy HTML form kitöltése segítségével valósul meg, itt minden mező kitöltése kötelező a hiányos rekordok elkerülése érdekében.\
+![RegisterUser](https://user-images.githubusercontent.com/35396975/148681605-16bdcc9c-3d2b-44d6-89ef-77e122dacdf2.png)
+\
+- A _Register_ gomb segítségével az adatok rögzítésre kerülnek az adatbázisban. Ezután mivel a regisztrált kártyához van hozzárendelt név és értesítési email cím a felhasználó gond nélkül használhatja a kártyáját a belépéshez.\
+- A _Show data_ gomb megnyomásával a már megtörtént kártyaolvasások után történt hőmérés eredményei kerülnek megjelenítésre.\
+Itt megjeleik a kártya száma (**cardID**), a felhasználó neve (**Name**), a mért hőmérséklet (**Temperature**, Celsius fokban értendő) valamint a mérés időpontja (**Time**).\
+![showData](https://user-images.githubusercontent.com/35396975/148681806-3c07364d-8d19-40d7-a6e2-1d5cc3c884e1.png)
+
+
 
 ### Az elkészült projekt
 ![tempSensorAccessControl](https://user-images.githubusercontent.com/35396975/148644724-3821e830-1f4a-46a0-8ad2-77f4549de1d4.jpg)
